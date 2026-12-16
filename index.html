@@ -1,6 +1,49 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script id="pe-regles">/* Parasite EVE · système de règles choisi par le MJ dans la console (?regles=eve|anarchy|sr5|sr6), retenu pour toutes les pages */
+(function(){
+var K='pe-regles',OK={eve:1,anarchy:1,sr5:1,sr6:1},p=null,r='eve';
+try{p=new URLSearchParams(location.search).get('regles');}catch(e){}
+try{if(OK[p]){localStorage.setItem(K,p);r=p;}else{var s=localStorage.getItem(K);if(OK[s])r=s;}}catch(e){if(OK[p])r=p;}
+var NOM={eve:'Protocole EVE',anarchy:'Anarchy 2.0',sr5:'Shadowrun 5',sr6:'Shadowrun 6'};
+var CMAP={'Tir':'Armes à distance','Athlétisme':'Athlétisme','Initiative':'Perception','Pilotage':'Pilotage','Social':'Influence','Matrice':'Piratage','Sorcellerie':'Sorcellerie','Vigilance':'Perception','Ingénierie':'Ingénierie','Investigation':'Perception','Conjuration':'Conjuration','Infiltration':'Furtivité','Corps à corps':'Combat rapproché','Contresort':'Sorcellerie (contresort)'};
+var C5={'Tir':'Pistolets','Athlétisme':'Gymnastique','Initiative':'Perception','Pilotage':'Pilotage de véhicules terrestres','Social':'Négociation','Matrice':'Hacking','Sorcellerie':'Lancement de sorts','Vigilance':'Perception','Ingénierie':'Informatique','Investigation':'Perception','Conjuration':'Invocation','Infiltration':'Infiltration','Corps à corps':'Combat à mains nues','Contresort':'Contresort'};
+var C6={'Tir':'Armes à feu','Athlétisme':'Athlétisme','Initiative':'Perception','Pilotage':'Pilotage','Social':'Influence','Matrice':'Piratage','Sorcellerie':'Sorcellerie','Vigilance':'Perception','Ingénierie':'Ingénierie','Investigation':'Perception','Conjuration':'Conjuration','Infiltration':'Furtivité','Corps à corps':'Combat rapproché','Contresort':'Sorcellerie (contresort)'};
+var A5={'Matrice':'Logique','Ingénierie':'Logique','Social':'Charisme','Sorcellerie':'Magie','Conjuration':'Magie','Tir':'Agilité','Pilotage':'Réaction','Vigilance':'Intuition','Investigation':'Intuition','Infiltration':'Agilité','Athlétisme':'Agilité','Corps à corps':'Agilité','Initiative':'Intuition','Contresort':'Magie'};
+var SUC={1:1,2:1,3:1,4:2,5:2,6:3,7:3,8:4,9:5,10:6,11:6,12:7},S5={1:1,2:1,3:1,4:1,5:1,6:2,7:2,8:3,9:4,10:4,11:5,12:6};
+var N=' ';
+function jet(c,n){n=+n;
+ if(r==='anarchy')return (CMAP[c]||c)+', '+(SUC[n]||Math.max(1,n-4))+' succès';
+ if(r==='sr5')return (C5[c]||c)+' + '+(A5[c]||'attribut')+', seuil'+N+(S5[n]||Math.max(1,n-5));
+ if(r==='sr6')return (C6[c]||c)+' + '+(A5[c]||'attribut')+', seuil'+N+(S5[n]||Math.max(1,n-5));
+ return (c==='Contresort'?'Sorcellerie':c)+', seuil'+N+n;}
+var I={eve:0,anarchy:1,sr5:2,sr6:3};
+function t(v){var a=v.split('|'),x=a[I[r]];if((x===undefined||x==='')&&r==='sr6')x=a[2];if(x===undefined||x==='')x=a[0];return x;}
+function tok(s){return s.replace(/⟦(\w+):([^⟧]*)⟧/g,function(m,k,v){
+ if(k==='jet'){var q=v.split(':');return jet(q[0],q[1]);}
+ if(k==='t')return t(v);
+ if(k==='glace')return (r==='eve'?'GLACE':'CI');
+ return m;});}
+window.PE={r:r,nom:NOM[r],jet:jet,t:t,tx:tok};
+document.documentElement.setAttribute('data-regles',r);
+function walk(n){if(n.nodeType===3){if(n.nodeValue.indexOf('⟦')>-1)n.nodeValue=tok(n.nodeValue);return;}
+ if(n.nodeType!==1)return;
+ if(n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+ for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
+ ['title','aria-label','placeholder'].forEach(function(a){var v=n.getAttribute&&n.getAttribute(a);if(v&&v.indexOf('⟦')>-1)n.setAttribute(a,tok(v));});}
+function badge(){if(document.getElementById('pe-regles-badge'))return;var b=document.createElement('div');b.id='pe-regles-badge';
+ b.textContent='Règles'+N+': '+NOM[r];
+ b.setAttribute('style','position:fixed;left:8px;bottom:8px;z-index:99999;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#cfe8ff;background:rgba(6,12,20,.78);border:1px solid rgba(120,180,255,.35);border-radius:4px;padding:4px 7px;pointer-events:none;text-transform:uppercase');
+ document.body.appendChild(b);}
+function go(){var st=document.createElement('style');st.textContent='.pe-conv:empty{display:none}';document.head.appendChild(st);walk(document.body);badge();
+ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData'){if(m.target.nodeValue.indexOf('⟦')>-1)m.target.nodeValue=tok(m.target.nodeValue);}else m.addedNodes.forEach(walk);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
+</script>
+
+
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GOLDEN DRAGON — MATRICE — ANNEAUX DE SÉOULPAS</title>
@@ -479,7 +522,7 @@ body::after {
   </div>
 </div>
 
-<div id="alert-banner">⚠ ALERTE ACTIVE — ICE EN CHASSE — DÉCONNEXION RECOMMANDÉE ⚠</div>
+<div id="alert-banner">⚠ ALERTE ACTIVE — ⟦glace:⟧ EN CHASSE — DÉCONNEXION RECOMMANDÉE ⚠</div>
 <div id="alert-level">ALERTE : 0</div>
 <div id="karaoke-overlay">♪ 달이 높이 떠 있어 — 서울의 밤 ♪</div>
 
@@ -497,7 +540,7 @@ body::after {
     <div id="default-state">
       <div class="ascii">龍 ─── ◈ ─── 龍<br>│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>짚신 ── ◈ ── 짚신</div>
       <div class="subtitle">황금 용 네트워크</div>
-      <p>SÉLECTIONNEZ UN NŒUD<br>POUR AFFICHER<br>LES DONNÉES ET LES GLACES<br>──────────────────<br>ANNEAUX DE SÉOULPAS<br>OPÉRATION JIPSIN</p>
+      <p>SÉLECTIONNEZ UN NŒUD<br>POUR AFFICHER<br>LES DONNÉES ET LES ⟦t:GLACES|CI|CI|CI⟧<br>──────────────────<br>ANNEAUX DE SÉOULPAS<br>OPÉRATION JIPSIN</p>
     </div>
     <div id="node-info" style="display:none"></div>
   </div>
@@ -608,7 +651,7 @@ const NODES = {
       { name: "Menu karaoké public", value: "—", icon: "♪", cls: "" },
       { name: "Horaires d'ouverture", value: "INFO", icon: "🕐", cls: "" }
     ],
-    note: "> Porte d'entrée publique. FW bas : les Anneaux veulent que ça ait l'air normal. Probe R3 actif dès connexion. Progresser vers NODE-02 ou NODE-03 en priorité."
+    note: "> Porte d'entrée publique. ⟦t:Puissance basse|Firewall bas|Firewall bas|Firewall bas⟧ : les Anneaux veulent que ça ait l'air normal. Probe ⟦t:P3|R3|R3|R3⟧ actif dès connexion. Progresser vers NODE-02 ou NODE-03 en priorité."
   },
 
   cameras: {
@@ -623,7 +666,7 @@ const NODES = {
       { name: "Flux live × 12 caméras", value: "—", icon: "📷", cls: "" },
       { name: "Enregistrement salle VIP — Park Ji-Woo présent", value: "PREUVE VISUELLE", icon: "⬟", cls: "secret" }
     ],
-    note: "> Neutraliser = aveuglement total physique. Track R4 : contourner avant accès ou alarme 1. Seuil Hacking+Log 3 pour extraire le flux VIP."
+    note: "> Neutraliser = aveuglement total physique. Track ⟦t:P4|R4|R4|R4⟧ : contourner avant accès ou alarme 1. ⟦jet:Matrice:8⟧ pour extraire le flux VIP."
   },
 
   comptes: {
@@ -636,7 +679,7 @@ const NODES = {
       { name: "Transactions légales bar", value: "800 ¥", icon: "💴", cls: "" },
       { name: "VIREMENTS GINO — Compte G.LOMBARDI", value: "CORRUPTION", icon: "⬟", cls: "secret" }
     ],
-    note: "> Hacking+Log seuil 4. Deux niveaux de chiffrement sur les virements. SOURCE: GD_OPS_FUND_03 → ACCOUNT_GX-7741-B. 50 000¥/mois depuis 26 mois. REF: OP_JIPSIN · AGENT_INFILTRÉ_01. NOTE: 'GINO opérationnel — maintenir couverture Famiglia'."
+    note: "> ⟦jet:Matrice:9⟧. Deux niveaux de chiffrement sur les virements. SOURCE: GD_OPS_FUND_03 → ACCOUNT_GX-7741-B. 50 000¥/mois depuis 26 mois. REF: OP_JIPSIN · AGENT_INFILTRÉ_01. NOTE: 'GINO opérationnel — maintenir couverture Famiglia'."
   },
 
   messagerie: {
@@ -651,7 +694,7 @@ const NODES = {
       { name: "Messages opérationnels courants", value: "INFO", icon: "✉", cls: "" },
       { name: "OP_JIPSIN_BRIEFING.arc — Plan complet des Anneaux", value: "OBJECTIF", icon: "⬟", cls: "secret" }
     ],
-    note: "> Hacking+Log seuil 5. Contient le plan OPÉRATION SANDALES DE PAILLE (짚신 작전) : 5 phases, signataire PARK JI-WOO. Phase 5 en cours : Kenji tue Marco → GUERRE. Neutraliser Patrol avant extraction."
+    note: "> ⟦jet:Matrice:11⟧. Contient le plan OPÉRATION SANDALES DE PAILLE (짚신 작전) : 5 phases, signataire PARK JI-WOO. Phase 5 en cours : Kenji tue Marco → GUERRE. Neutraliser Patrol avant extraction."
   },
 
   coffre: {
@@ -660,7 +703,7 @@ const NODES = {
     fw: 6, attack: 0,
     vision: "Un coffre-fort doré flottant dans le vide, serti de dragons en relief. Un halo rouge pulse autour — Data Bomb active. La récompense est là, mais elle mord.",
     ice: [
-      { type: "black", name: "Data Bomb R6", rating: 6, icon: "💣", desc: "HOSTILE. Explosion matricielle si non désamorcée. Dégâts matrice 6 + déclenche alarme 2 automatiquement. Désamorçage : Hacking+Log seuil 4." }
+      { type: "black", name: "Data Bomb ⟦t:P6|R6|R6|R6⟧", rating: 6, icon: "💣", desc: "HOSTILE. Explosion matricielle si non désamorcée. ⟦t:Dégâts 6, sans armure|Dégâts matriciels 6|VD matricielle 6|Dégâts matriciels 6⟧ + déclenche alarme 2 automatiquement. Désamorçage : ⟦jet:Matrice:9⟧." }
     ],
     data: [
       { name: "TRÉSORERIE OPS — GD_LIQUIDE_02", value: "10 000 ¥", icon: "💴", cls: "jackpot" }
@@ -680,7 +723,7 @@ const NODES = {
       { name: "Fiches membres courantes", value: "INFO", icon: "👤", cls: "" },
       { name: "NAM DAE-JUNG — Shaman, Rat Urbain F4, Tacoma Bloc 14", value: "ADRESSE + LORE", icon: "⬟", cls: "secret" }
     ],
-    note: "> Hacking+Log seuil 4. Fiche Nam Dae-Jung : Shaman, esprit Rat Urbain F4 lié. Adresse : Tacoma, Quartier Coréen, Bloc 14. NOTE: 'A convaincu la fille Tanaka via l'esprit — elle ignore que c'est le nôtre.' Compensation : 15 000¥ — OP_JIPSIN."
+    note: "> ⟦jet:Matrice:9⟧. Fiche Nam Dae-Jung : Shaman, esprit Rat Urbain F4 lié. Adresse : Tacoma, Quartier Coréen, Bloc 14. NOTE: 'A convaincu la fille Tanaka via l'esprit — elle ignore que c'est le nôtre.' Compensation : 15 000¥ — OP_JIPSIN."
   },
 
   archives: {
@@ -689,29 +732,29 @@ const NODES = {
     fw: 8, attack: 6,
     vision: "Un sanctuaire de données : colonnes de granite virtuel gravées d'idéogrammes anciens. La lumière est rouge sang. Une armure de dragon veille — Killer ICE endormi mais présent.",
     ice: [
-      { type: "black", name: "Killer ICE R8", rating: 8, icon: "💀", desc: "HOSTILE LETHAL. Dégâts matrice 8. Priorité : détruire le persona. S'active si le nœud est accédé sans clé admin." }
+      { type: "black", name: "Killer ICE ⟦t:P8|R8|R8|R8⟧", rating: 8, icon: "💀", desc: "HOSTILE LETHAL. ⟦t:Dégâts 8, sans armure|Dégâts matriciels 8|VD matricielle 8|Dégâts matriciels 8⟧. Priorité : détruire le persona. S'active si le nœud est accédé sans clé admin." }
     ],
     data: [
       { name: "LORE_ANNEAUX_ORIGINES.arc — Fondation 2057, district Mapo", value: "LORE COMPLET", icon: "📜", cls: "secret" },
       { name: "Plans d'implantation Tacoma", value: "STRATÉGIQUE", icon: "🗺", cls: "secret" }
     ],
-    note: "> DANGEREUX. Killer R8 : ne pas approcher sans avoir contourné ou neutralisé. Contenu : Anneaux fondés 2057 Séoul, symbole Jipsin (짚신 — sandales de paille), migration Tacoma 2071, ~80 membres, spécialité : guerre par procuration."
+    note: "> DANGEREUX. Killer ⟦t:P8|R8|R8|R8⟧ : ne pas approcher sans avoir contourné ou neutralisé. Contenu : Anneaux fondés 2057 Séoul, symbole Jipsin (짚신 — sandales de paille), migration Tacoma 2071, ~80 membres, spécialité : guerre par procuration."
   },
 
   pagode: {
     id: "NODE-08", name: "La Pagode Noire — Admin Root",
     type: "admin", tier: 3,
     fw: 10, attack: 9,
-    vision: "Une pagode noire dans le vide absolu. Deux dragons de données tournent en orbite — Killers R9 éveillés. Y entrer sans clé admin déclenche l'autodestruction de tout le réseau.",
+    vision: "Une pagode noire dans le vide absolu. Deux dragons de données tournent en orbite — Killers ⟦t:P9|R9|R9|R9⟧ éveillés. Y entrer sans clé admin déclenche l'autodestruction de tout le réseau.",
     ice: [
-      { type: "black", name: "Killer ICE R9 — Dragon Rouge", rating: 9, icon: "🐉", desc: "HOSTILE LETHAL. Dégâts matrice 9. Premier gardien. Attaque en priorité le decker." },
-      { type: "black", name: "Killer ICE R9 — Dragon Or", rating: 9, icon: "🐲", desc: "HOSTILE LETHAL. Dégâts matrice 9. Support du premier. Convergent si l'un engage." }
+      { type: "black", name: "Killer ICE ⟦t:P9|R9|R9|R9⟧ — Dragon Rouge", rating: 9, icon: "🐉", desc: "HOSTILE LETHAL. ⟦t:Dégâts 9, sans armure|Dégâts matriciels 9|VD matricielle 9|Dégâts matriciels 9⟧. Premier gardien. Attaque en priorité le decker." },
+      { type: "black", name: "Killer ICE ⟦t:P9|R9|R9|R9⟧ — Dragon Or", rating: 9, icon: "🐲", desc: "HOSTILE LETHAL. ⟦t:Dégâts 9, sans armure|Dégâts matriciels 9|VD matricielle 9|Dégâts matriciels 9⟧. Support du premier. Convergent si l'un engage." }
     ],
     data: [
       { name: "Accès ROOT total", value: "ADMIN", icon: "⚙", cls: "secret" },
       { name: "EFFACEMENT AUTO si forcé sans clé", value: "⚠ DANGER", icon: "💥", cls: "secret" }
     ],
-    note: "> NE PAS ATTAQUER SANS CLÉ. Forcer sans la clé admin = effacement automatique nœuds 03, 05, 06. Park Ji-Woo reçoit alerte physique. 2 rounds pour déconnexion propre maximum."
+    note: "> NE PAS ATTAQUER SANS CLÉ. Forcer sans la clé admin = effacement automatique nœuds 03, 05, 06. Park Ji-Woo reçoit alerte physique. ⟦t:2 tours|2 tours|2 passes d’initiative|2 tours⟧ pour une déconnexion propre, au maximum."
   }
 };
 
@@ -1054,7 +1097,7 @@ function tickScanning() {
         for (let i = 0; i < 3; i++) scanRings.push({ x, y, t: i*0.12, baseR: r, color: col });
         addLog(`NODE ${NODES[k].id} IDENTIFIÉ — ${NODES[k].name}`, 'ok');
         if (NODES[k].ice?.some(i => i.type === 'black'))
-          addLog(`⚠ GLACE NOIRE DÉTECTÉE SUR ${NODES[k].id}`, 'danger');
+          addLog(`⚠ ⟦t:GLACE TUEUSE|CI NOIRE|CI NOIRE|CI NOIRE⟧ DÉTECTÉE SUR ${NODES[k].id}`, 'danger');
         playIceDetect();
       }
     }
@@ -1113,7 +1156,7 @@ function updateAlertLevel(level) {
     alertVal.className = 'val danger'; alertVal.textContent = '⚠ ROUGE';
     banner.style.display = 'flex';
     banner.textContent = '🐉 ALERTE ROUGE — EFFACEMENT EN COURS — DRAGONS CONVERGENT 🐉';
-    addLog('💥 ALERTE 3 — EFFACEMENT NŒUDS 03/05/06 — 2 ROUNDS POUR DÉCONNEXION', 'danger');
+    addLog('💥 ALERTE 3 — EFFACEMENT NŒUDS 03/05/06 — ⟦t:2 TOUR|2 TOUR|2 PASSE|2 TOUR⟧S POUR DÉCONNEXION', 'danger');
     playAlert(); setTimeout(playAlert, 400); setTimeout(playAlert, 800);
   }
 }
@@ -1161,7 +1204,7 @@ canvas.addEventListener('mousemove', e => {
     tip.style.left = (e.clientX+16)+'px';
     tip.style.top  = (e.clientY-12)+'px';
     const st = nodeState[key];
-    tip.innerHTML = `${node.id} — ${node.name}<br><span style="color:#ff8800">ICE: ${node.ice.length}</span> · <span style="color:#ffcc00">FW: ${node.fw}</span> · <span style="color:${st==='breached'?'#00ff88':'#ffcc00'}">${st.toUpperCase()}</span>`;
+    tip.innerHTML = `${node.id} — ${node.name}<br><span style="color:#ff8800">⟦glace:⟧: ${node.ice.length}</span> · <span style="color:#ffcc00">⟦t:Puissance|Firewall|Firewall|Firewall⟧: ${node.fw}</span> · <span style="color:${st==='breached'?'#00ff88':'#ffcc00'}">${st.toUpperCase()}</span>`;
   } else { tip.style.display = 'none'; }
 });
 
@@ -1192,7 +1235,7 @@ function breachNode(key) {
   }
 
   addLog(`>>> INTRUSION ${node.id} — ${node.name}`, 'ok');
-  if (node.ice.length > 0) addLog(`⚔ CONTOURNEMENT GLACE: ${node.ice.map(i=>i.name).join(', ')}`, 'warn');
+  if (node.ice.length > 0) addLog(`⚔ CONTOURNEMENT ⟦glace:⟧ : ${node.ice.map(i=>i.name).join(', ')}`, 'warn');
   node.data.forEach(d => {
     if (d.cls === 'secret' || d.cls === 'jackpot') addLog(`◈ DONNÉES SENSIBLES: ${d.name}`, 'ok');
   });
@@ -1244,7 +1287,7 @@ function showNodeInfo(key) {
         <div class="ice-info"><div class="ice-name">${ice.name}</div><div class="ice-desc">${ice.desc}</div></div>
         <div class="ice-rating">${ice.rating}</div>
       </div>`).join('')
-    : '<div style="font-size:0.75rem;color:#443322;padding:6px 0">— Aucune glace active —</div>';
+    : '<div style="font-size:0.75rem;color:#443322;padding:6px 0">— Aucune ⟦t:glace|CI|CI|CI⟧ active —</div>';
 
   const dataHTML = node.data.length > 0
     ? node.data.map(d => `<div class="data-item ${d.cls||''}"><span class="data-icon">${d.icon}</span><span>${d.name}</span><span class="data-val">${d.value}</span></div>`).join('')
@@ -1263,12 +1306,12 @@ function showNodeInfo(key) {
     <div class="p-block">
       <h3>Statistiques Réseau</h3>
       <div class="stat-row"><span class="sk">ÉTAT</span><span class="sv ${isBreached?'ok':'warn'}">${st.toUpperCase()}</span></div>
-      <div class="stat-row"><span class="sk">FIREWALL</span><span class="sv ${node.fw>=8?'danger':node.fw>=5?'warn':'ok'}">${node.fw}</span></div>
+      <div class="stat-row"><span class="sk">⟦t:PUISSANCE DU NŒUD|FIREWALL|FIREWALL|FIREWALL⟧</span><span class="sv ${node.fw>=8?'danger':node.fw>=5?'warn':'ok'}">${node.fw}</span></div>
       <div class="stat-row"><span class="sk">TYPE NŒUD</span><span class="sv" style="color:${cfg.color}">${cfg.label}</span></div>
-      <div class="stat-row"><span class="sk">GLACES</span><span class="sv ${hasBlack?'danger':node.ice.length>0?'warn':'ok'}">${node.ice.length}</span></div>
+      <div class="stat-row"><span class="sk">⟦t:GLACES|CI|CI|CI⟧</span><span class="sv ${hasBlack?'danger':node.ice.length>0?'warn':'ok'}">${node.ice.length}</span></div>
       <div class="stat-row"><span class="sk">TIER</span><span class="sv">${node.tier}</span></div>
     </div>
-    ${node.ice.length > 0 ? `<div class="p-block"><h3>Glaces Détectées</h3>${iceHTML}</div>` : ''}
+    ${node.ice.length > 0 ? `<div class="p-block"><h3>⟦t:GLACE détectées|CI détectées|CI détectées|CI détectées⟧</h3>${iceHTML}</div>` : ''}
     <div class="p-block"><h3>Données Extractibles</h3>${dataHTML}</div>
     <div class="p-block"><h3>Notes Decker</h3><div class="decker-note"><span class="prompt">></span>${node.note}</div></div>
     <button id="hack-btn" class="${btnClass}" ${btnDisabled?'disabled':''} onclick="breachNode('${key}')">${btnLabel}</button>
@@ -1297,7 +1340,7 @@ setTimeout(() => {
 }, 500);
 
 // Boot messages
-setTimeout(() => addLog('CONNEXION ÉTABLIE — HOST GD-KARAOKE-TACOMA · RATING 6', 'ok'), 300);
+setTimeout(() => addLog('CONNEXION ÉTABLIE — HOST GD-KARAOKE-TACOMA · ⟦t:PUISSANCE|NIVEAU|INDICE|INDICE⟧ 6', 'ok'), 300);
 setTimeout(() => addLog('SCAN INITIAL... NŒUD D\'ENTRÉE DÉTECTÉ : NODE-01 PORTAIL', 'msg'), 800);
 setTimeout(() => addLog('♪ MUSIQUE KARAOKÉ ACTIVE — ALERTE : VEILLE', 'msg'), 1400);
 setTimeout(() => addLog('PROBE ICE ACTIF SUR NODE-01 — TRACE EN COURS', 'warn'), 2000);
